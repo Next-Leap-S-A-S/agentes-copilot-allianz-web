@@ -1,0 +1,3 @@
+# Generador de agentes de Copilot | Allianz
+
+Página estática. Las llamadas a Claude van al servidor privado de Next Leap y requieren el código de la sesión.

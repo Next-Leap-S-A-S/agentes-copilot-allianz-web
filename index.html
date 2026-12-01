@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de agentes de Copilot | Allianz | Next Leap</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+
+<div id="gate" class="gate card">
+  <h2>Código de la sesión</h2>
+  <p>Escribe el código que te dio el facilitador del programa.</p>
+  <input id="gateInput" type="password" placeholder="Código de la sesión" autocomplete="off">
+  <button id="gateBtn" class="primary">Entrar</button>
+  <div id="gateErr" class="err" hidden>Código incorrecto.</div>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="top">
+      <p class="eyebrow">Next Leap · Formación Copilot Allianz · Sesión 4</p>
+      <h1>Generador de agentes de Copilot</h1>
+      <p class="lead">Cuenten su idea, completen el lienzo y obtengan cuatro entregables: si de verdad necesitan un agente, su flujo, las instrucciones listas para pegar en Agent Builder y el set de 10 pruebas.</p>
+      <ol class="steps"><li>Cuenten la idea o llenen los 6 campos.</li><li>Usen «Mejorar con IA» hasta que cada campo quede concreto.</li><li>Generen los entregables en orden, prueben en Agent Builder y marquen cada resultado.</li></ol>
+      <p class="aviso-datos"><b>Antes de escribir:</b> este texto sale de Copilot y se envía a Claude, de Anthropic. No escriban datos de asegurados, clientes ni empleados, ni contenido reservado de Allianz.</p>
+      <div class="top-actions">
+        <button id="btnNuevo" class="ghost">Empezar de nuevo</button>
+        <span id="saved" class="muted">Lo que escriban se guarda en este navegador.</span>
+      </div>
+    </header>
+
+    <section class="card idea">
+      <h2>Empiecen aquí: cuenten la idea</h2>
+      <p class="muted">Escriban la idea con sus palabras, como se la contarían a un compañero. Claude la organiza en los 6 campos y marca lo que falta confirmar.</p>
+      <textarea id="ideaText" rows="4" placeholder="Ej. En siniestros nos preguntan a cada rato qué documentos pedir en un incendio. Queremos un agente que responda con el procedimiento oficial y diga la sección..."></textarea>
+      <div class="row">
+        <button id="btnIdea" class="primary">Organizar con Claude</button>
+        <span id="ideaMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>1. Lienzo del agente</h2>
+      <div class="grid2">
+        <label>Área
+          <select id="f_area">
+            <option value="">Elige tu área</option>
+            <option>Suscripción</option><option>Siniestros</option><option>Comercial y canales</option><option>Servicio al cliente</option><option>Técnica y actuarial</option><option>Jurídico y cumplimiento</option><option>Finanzas</option><option>Talento humano</option><option>Tecnología y operaciones</option>
+          </select>
+        </label>
+        <label>Nombre del grupo
+          <input id="f_grupo" placeholder="Ej. Grupo 3">
+        </label>
+        <label>Integrantes
+          <input id="f_integrantes" placeholder="Nombres separados por coma. No se envían a Claude.">
+        </label>
+      </div>
+
+      <div id="fields"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Entregables</h2>
+      <p class="muted">Cada uno se puede generar por separado. Cada uno usa los anteriores, así que conviene ir en orden.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="diagnostico" role="tab">Diagnóstico <span class="dot" id="dot_diagnostico"></span></button>
+        <button class="tab" data-tab="flujo" role="tab">Flujo <span class="dot" id="dot_flujo"></span></button>
+        <button class="tab" data-tab="instrucciones" role="tab">Instrucciones del agente <span class="dot" id="dot_instrucciones"></span></button>
+        <button class="tab" data-tab="pruebas" role="tab">Pruebas <span class="dot" id="dot_pruebas"></span></button>
+      </div>
+
+      <div id="pane_diagnostico" class="pane"></div>
+      <div id="pane_flujo" class="pane" hidden></div>
+      <div id="pane_instrucciones" class="pane" hidden></div>
+      <div id="pane_pruebas" class="pane" hidden></div>
+
+      <div class="row end">
+        <button id="btnTodo" class="primary">Generar los cuatro en orden</button>
+        <button id="btnMd" class="ghost">Descargar informe (.md)</button>
+        <button id="btnPrint" class="ghost">Imprimir / guardar PDF</button>
+      </div>
+    </section>
+
+    <footer class="foot">Next Leap. Lo que genera esta página es un borrador. Una persona revisa las instrucciones, corre las pruebas y responde por el agente. <a href="https://next-leap-s-a-s.github.io/copilot-allianz/#sesion-4">Volver a la sesión 4</a>.</footer>
+  </div>
+</div>
+
+<script src="scripts/render.js"></script>
+<script src="scripts/app.js"></script>
+</body>
+</html>
