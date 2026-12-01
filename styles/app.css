@@ -168,3 +168,7 @@ label.field-head{display:block;font-size:14px;font-weight:600;margin:0 0 4px;col
 .copilot p{margin:4px 0 0}
 .week label{margin:8px 0 0}
 .diagram svg{display:block;margin:0 auto;max-width:620px!important}
+.miprompt{margin:18px 0;padding:18px;border:1px solid transparent;border-radius:12px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box}
+.r .miprompt h3{border:0;padding:0;margin:0 0 10px}
+.miprompt label{margin:0}
+.miprompt pre.prompt{max-height:420px;margin-bottom:0}

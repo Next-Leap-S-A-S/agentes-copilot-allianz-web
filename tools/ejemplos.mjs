@@ -25,9 +25,12 @@ function bloque(texto, nombre) {
 
 const casos = lee("casos4.js", "CASOS_AREA");
 const catalogo = lee("sesion4.js", "CASOS4");
+const TIPOS_TAREA = { seguimiento: "Seguimiento", plazos: "Plazos y vencimientos", radar: "Radar de archivos", reuniones: "Preparación de reuniones", reporte: "Reporte semanal" };
 const salida = {};
+const tareas = {};
 for (const [id, area] of Object.entries(AREAS)) {
   const datos = lee(`areas3/${id}.js`, `S3_${id.toUpperCase()}`);
+  tareas[area] = datos.tareas.map((t) => ({ nombre: t.titulo, tipo: TIPOS_TAREA[t.tipo], cuando: t.cuando, prompt: t.prompt }));
   salida[area] = datos.agentes.map((a) => {
     const cuando = (a.descripcion.match(/Úsal[oa] [^.]+\./) || [""])[0];
     const dificil = casos[id][a.tipo];
@@ -35,6 +38,7 @@ for (const [id, area] of Object.entries(AREAS)) {
     return {
       nombre: a.nombre,
       tipo: TIPOS[a.tipo],
+      instrucciones: a.instrucciones,
       lienzo: {
         nombre: a.nombre,
         // "Úsalo cuando dudes..." pasa a "Cuando dudes..."
@@ -58,5 +62,5 @@ for (const [id, area] of Object.entries(AREAS)) {
   });
 }
 const js = (n, v) => `const ${n} = ${JSON.stringify(v, null, 1)};\n`;
-fs.writeFileSync(path.join(raiz, "scripts/ejemplos.js"), `// Generado por tools/ejemplos.mjs desde el curso. No editar a mano.\n${js("EJEMPLOS", salida)}${js("CASOS", catalogo)}`);
+fs.writeFileSync(path.join(raiz, "scripts/ejemplos.js"), `// Generado por tools/ejemplos.mjs desde el curso. No editar a mano.\n${js("EJEMPLOS", salida)}${js("TAREAS", tareas)}${js("CASOS", catalogo)}`);
 console.log("ok", Object.values(salida).flat().length, "ejemplos,", catalogo.length, "casos");

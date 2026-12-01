@@ -150,6 +150,33 @@ function armarPruebas(ejemplo) {
   });
 }
 
+// ---------- El prompt del área ----------
+const escribioAlgo = (l) => !!(l.pasos?.trim() || l.contexto?.trim());
+const clase = (h) => (h?.n === "Tarea programada" ? "tarea" : !h || /Agente|Copilot Studio|Todavía/.test(h.n) ? "agente" : "chat");
+const DONDE = {
+  agente: "Péguenlo en el campo Instructions de Agent Builder.",
+  tarea: "Pruébenlo una vez en Copilot Chat, pestaña Work, y prográmenlo en Tasks › Scheduled.",
+  chat: "Péguenlo en Copilot Chat, pestaña Work, y guárdenlo para reutilizarlo.",
+};
+
+/** Opciones de prompt para el área: lo que escribió el grupo y los del curso que encajan con la herramienta. */
+function promptsDeArea(l, h) {
+  const c = clase(h), opciones = [];
+  if (escribioAlgo(l)) {
+    const solo = c === "tarea" ? "\n\nEsta tarea corre sola y no me hagas preguntas. Solo lee, resume y lista: no envíes ni cambies nada." : "";
+    opciones.push({ k: "mio", grupo: "Con lo que escribieron", nombre: l.nombre || "Nuestro prompt", clase: c, texto: armarInstrucciones(l) + solo });
+  }
+  const agentes = (EJEMPLOS[l.area] || []).map((e, i) => ({ k: `a${i}`, grupo: "Agentes de su área", nombre: `${e.nombre} · ${e.tipo}`, clase: "agente", texto: e.instrucciones }));
+  const tareas = (TAREAS[l.area] || []).map((t, i) => ({ k: `t${i}`, grupo: "Tareas de su área", nombre: `${t.nombre} · ${t.tipo}`, clase: "tarea", texto: t.prompt }));
+  // Primero lo que encaja con la recomendación.
+  return opciones.concat(c === "tarea" ? [...tareas, ...agentes] : [...agentes, ...tareas]);
+}
+/** Por defecto va lo que escribió el grupo y, si no ha escrito, el primero del área que encaje. */
+function elegirPrompt(l, h, elegido) {
+  const opciones = promptsDeArea(l, h);
+  return { opciones, actual: opciones.find((o) => o.k === elegido) || opciones[0] || null };
+}
+
 // Prompts para profundizar en Copilot Chat: el análisis con IA ocurre dentro de la herramienta aprobada.
 const promptCopilot = {
   base: (l) => `Área: ${l.area || "[área]"}\nNombre del agente: ${l.nombre || "[nombre]"}\n${CAMPOS.map((c) => `${c.t.replace(/^\d+\. /, "")}:\n${l[c.k] || "(en blanco)"}`).join("\n\n")}`,

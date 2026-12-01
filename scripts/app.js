@@ -19,6 +19,20 @@
   }
   const ejemploActual = () => state.ejemplo && (EJEMPLOS[state.ejemplo.area] || []).find((e) => e.nombre === state.ejemplo.nombre);
   const diag = () => diagnosticar(state.lienzo, state.resp, state.madurez);
+  const miPrompt = () => elegirPrompt(state.lienzo, diag().herramienta, state.promptSel);
+
+  function cajaPrompt() {
+    const { opciones, actual } = miPrompt();
+    if (!actual) return '<div class="miprompt"><h3>El prompt de su área</h3><p class="muted">Elijan el área en el lienzo para ver su prompt.</p></div>';
+    const grupos = [...new Set(opciones.map((o) => o.grupo))];
+    return `<div class="miprompt">
+      <h3>El prompt de su área${state.lienzo.area ? ` · ${esc(state.lienzo.area)}` : ""}</h3>
+      <label>Cuál quieren ver<select data-prompt="1">${grupos.map((g) => `<optgroup label="${esc(g)}">${opciones.filter((o) => o.grupo === g).map((o) => `<option value="${o.k}"${o.k === actual.k ? " selected" : ""}>${esc(o.nombre)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <p class="muted">${esc(DONDE[actual.clase])}${actual.texto.includes("[") ? " Antes, cambien lo que está entre corchetes." : ""}</p>
+      <div class="row"><button class="primary" data-act="miprompt">Copiar prompt</button><button class="small" data-act="dl-miprompt">Descargar .md</button></div>
+      <pre class="prompt">${esc(actual.texto)}</pre>
+    </div>`;
+  }
 
   async function copiar(texto, boton) {
     const antes = boton.textContent;
@@ -60,6 +74,8 @@
       return `<div class="r">
         <h3>Herramienta recomendada</h3>
         ${h ? `<p>${badge(h.n, "moderada")}</p><p>${esc(h.p)}</p>` : '<p class="muted">Respondan las preguntas de «Qué necesitan» para ver la recomendación.</p>'}
+        ${cajaPrompt()}
+        <h3>Preparación</h3>
         <div class="score"><b>${d.puntaje}</b><span class="muted">/100 de preparación</span></div>
         <p class="muted">La mitad sale de los campos completos (${d.completos} de ${d.totalCampos}) y la otra mitad de la madurez (${d.enT2} de 7 en Tier 2).</p>
         <div class="grid2"><div><b>A favor</b>${ul(d.aFavor) || '<p class="muted">Todavía nada.</p>'}</div><div><b>En contra</b>${ul(d.enContra) || '<p class="muted">Nada pendiente.</p>'}</div></div>
@@ -129,6 +145,7 @@
   // ---------- Eventos ----------
   function alEscribir(e) {
     const x = e.target;
+    if (x.dataset.prompt) { state.promptSel = x.value; guardar(); pintar(); return; }
     if (x.dataset.resp) { state.resp[x.dataset.resp] = x.checked; guardar(); pintarLuego(); return; }
     if (x.dataset.mad) { state.madurez[x.dataset.mad] = x.checked; guardar(); pintarLuego(); return; }
     if (x.dataset.p) {
@@ -147,6 +164,8 @@
     if (!b) return;
     const { act, i, k, n } = b.dataset, l = state.lienzo;
     if (act === "copilot") copiar(k === "diagnostico" ? promptCopilot.diagnostico(l, diag(), state.madurez) : promptCopilot[k](l), b);
+    if (act === "miprompt") copiar(miPrompt().actual.texto, b);
+    if (act === "dl-miprompt") descargar(`prompt - ${(l.area || "area").replace(/[\\/:*?"<>|]/g, "")}.md`, miPrompt().actual.texto);
     if (act === "instr") copiar(armarInstrucciones(l), b);
     if (act === "dl-instr") descargar("instrucciones-agente.md", armarInstrucciones(l));
     if (act === "nombre") copiar(l.nombre || "", b);
@@ -191,6 +210,7 @@
     return [
       `# Agente de Copilot: ${l.nombre || l.grupo || "sin nombre"}`, `Allianz · ${l.area || ""} · ${l.grupo || ""}`, `Integrantes: ${l.integrantes || ""}`, "",
       "## Lienzo", ...CAMPOS.map((c) => `**${c.t}**\n${l[c.k] || ""}\n`),
+      ...(miPrompt().actual ? ["## El prompt del área", miPrompt().actual.nombre, "```text", miPrompt().actual.texto, "```", ""] : []),
       "## Diagnóstico", `Herramienta: ${d.herramienta ? `${d.herramienta.n}. ${d.herramienta.p}` : "sin responder"}`, `Preparación: ${d.puntaje}/100 (autoevaluación)`,
       "\n### Madurez", ...MADUREZ.map((m, i) => `- ${m.d}: Tier ${state.madurez[i] ? 2 : 1}. ${state.madurez[i] ? m.t2 : `${m.t1}. Siguiente paso: ${m.p}`}`),
       "\n### Riesgos", ...d.riesgos.map((r) => `- (${r.severidad}) ${r.riesgo} ${r.mitigacion}`),
@@ -244,6 +264,6 @@
   });
 
   construir(); llenar();
-  $("f_area").addEventListener("change", () => { state.lienzo.area = $("f_area").value; guardar(); pintarEjemplos(); });
+  $("f_area").addEventListener("change", () => { state.lienzo.area = $("f_area").value; state.promptSel = null; guardar(); pintarEjemplos(); pintar(); });
   pintarEjemplos(); cambiar("diagnostico");
 })();
