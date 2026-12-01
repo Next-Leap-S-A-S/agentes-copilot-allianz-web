@@ -89,6 +89,14 @@ function diagnosticar(l, resp, mad) {
 const rolPorDefecto = (area) => `Eres un asistente del equipo de ${area || "[área]"} de una aseguradora. Priorizas la exactitud sobre la rapidez, citas la fuente y dejas las decisiones a las personas.`;
 const lineas = (x) => String(x || "").split("\n").map((s) => s.trim()).filter(Boolean);
 
+const LIMITE = 8000; // campo Instructions de Agent Builder
+const miles = (n) => n.toLocaleString("es-CO");
+/** Texto del contador. "pasa" bloquea copiar y descargar. */
+function contador(texto) {
+  const pasa = texto.length > LIMITE;
+  return { pasa, t: `${miles(texto.length)} de ${miles(LIMITE)} caracteres.` + (pasa ? ` Sobran ${miles(texto.length - LIMITE)}: acorten el contexto o los pasos.` : "") };
+}
+
 function armarInstrucciones(l) {
   const falta = "[dato por confirmar]";
   const pasos = lineas(l.pasos);

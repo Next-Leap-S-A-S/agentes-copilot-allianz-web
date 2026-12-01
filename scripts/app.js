@@ -25,11 +25,13 @@
     const { opciones, actual } = miPrompt();
     if (!actual) return '<div class="miprompt"><h3>El prompt de su área</h3><p class="muted">Elijan el área en el lienzo para ver su prompt.</p></div>';
     const grupos = [...new Set(opciones.map((o) => o.grupo))];
+    const c = contador(actual.texto), no = c.pasa ? " disabled" : "";
     return `<div class="miprompt">
       <h3>El prompt de su área${state.lienzo.area ? ` · ${esc(state.lienzo.area)}` : ""}</h3>
       <label>Cuál quieren ver<select data-prompt="1">${grupos.map((g) => `<optgroup label="${esc(g)}">${opciones.filter((o) => o.grupo === g).map((o) => `<option value="${o.k}"${o.k === actual.k ? " selected" : ""}>${esc(o.nombre)}</option>`).join("")}</optgroup>`).join("")}</select></label>
       <p class="muted">${esc(DONDE[actual.clase])}${actual.texto.includes("[") ? " Antes, cambien lo que está entre corchetes." : ""}</p>
-      <div class="row"><button class="primary" data-act="miprompt">Copiar prompt</button><button class="small" data-act="dl-miprompt">Descargar .md</button></div>
+      <p class="${c.pasa ? "err" : "muted"}">${esc(c.t)}</p>
+      <div class="row"><button class="primary" data-act="miprompt"${no}>Copiar prompt</button><button class="small" data-act="dl-miprompt"${no}>Descargar .md</button></div>
       <pre class="prompt">${esc(actual.texto)}</pre>
     </div>`;
   }
@@ -100,9 +102,9 @@
         <div class="linea"><span>${esc(nombre || "Escríbanlo en el lienzo")}</span><button class="small" data-act="nombre">Copiar</button></div>
         ${nombre.length > 30 ? '<p class="err">Agent Builder admite hasta 30 caracteres.</p>' : ""}
         ${l.descripcion ? `<h3>Descripción</h3><div class="linea"><span>${esc(l.descripcion)}</span><button class="small" data-act="descripcion">Copiar</button></div>` : ""}
-        <h3>Instrucciones (${texto.length} de 8.000 caracteres)</h3>
-        ${texto.length > 8000 ? '<p class="err">Pasan del límite. Acorten el contexto o los pasos.</p>' : ""}
-        <div class="row"><button class="small" data-act="instr">Copiar instrucciones</button><button class="small" data-act="dl-instr">Descargar .md</button></div>
+        <h3>Instrucciones</h3>
+        <p class="${contador(texto).pasa ? "err" : "muted"}">${esc(contador(texto).t)}</p>
+        <div class="row"><button class="small" data-act="instr"${contador(texto).pasa ? " disabled" : ""}>Copiar instrucciones</button><button class="small" data-act="dl-instr"${contador(texto).pasa ? " disabled" : ""}>Descargar .md</button></div>
         <pre class="prompt">${esc(texto)}</pre>
         ${faltan.length ? `<h3>Límites que conviene agregar</h3>${faltan.map((f) => `<div class="linea"><span><b>${esc(f.n)}:</b> ${esc(f.t())}</span><button class="small" data-act="limite" data-n="${esc(f.n)}">Agregar</button></div>`).join("")}` : ""}
         <h3>Conocimiento</h3><p>${esc(l.fuentes || "[dato por confirmar]")}</p>
@@ -128,7 +130,13 @@
       </div>`;
     },
   };
+  function pintarContador() {
+    const c = contador(armarInstrucciones(state.lienzo));
+    $("cuenta").textContent = `Instrucciones armadas con su lienzo: ${c.t}`;
+    $("cuenta").className = c.pasa ? "err" : "muted";
+  }
   function pintar() {
+    pintarContador();
     const pane = $("pane_" + tab);
     pane.innerHTML = PINTAR[tab]();
     if (tab === "flujo") drawFlujo(armarFlujo(state.lienzo, state.resp), $("diagram"));
@@ -153,7 +161,7 @@
       const v = veredicto(state.pruebas); $("vered").className = "vered " + v.c; $("vered").textContent = v.t; return;
     }
     const k = x.id?.replace(/^f_/, "");
-    if (CLAVES.includes(k)) { state.lienzo[k] = x.value; guardar(); pintarLuego(); }
+    if (CLAVES.includes(k)) { state.lienzo[k] = x.value; guardar(); pintarContador(); pintarLuego(); }
   }
   $("app").addEventListener("input", alEscribir);
 
