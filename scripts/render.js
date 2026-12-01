@@ -1,27 +1,7 @@
-// Renderizadores de los tres entregables. Todo el texto del modelo pasa por esc().
+// Utilidades de pintado y diagrama del flujo. Todo texto escrito por el grupo pasa por esc().
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ul = (a) => (a && a.length ? `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
 const badge = (txt, cls) => `<span class="badge ${esc(cls || txt)}">${esc(txt)}</span>`;
-
-function renderDiagnostico(d) {
-  if (!d) return "";
-  return `<div class="r">
-    <h3>Resumen</h3>
-    <p>${esc(d.resumen)}</p>
-    <p>Herramienta recomendada: ${badge(d.herramienta, "moderada")}</p><p>${esc(d.porQue)}</p>
-    <div class="score"><b>${d.preparacion != null ? Math.round(d.preparacion) : "?"}</b><span class="muted">/100 de preparación</span></div>
-    <div class="grid2"><div><b>A favor</b>${ul(d.aFavor)}</div><div><b>En contra</b>${ul(d.enContra)}</div></div>
-    <h3>Madurez en 7 dimensiones</h3>
-    <p class="muted">${(d.madurez || []).filter((m) => m.tierAsignado === 2).length} de 7 en Tier 2. Es la misma rúbrica del diagnóstico de septiembre.</p>
-    <div class="scroll"><table class="t"><tr><th>Dimensión</th><th>Tier</th><th>Por qué</th><th>Siguiente paso</th></tr>${(d.madurez || []).map((m) => `<tr><td>${esc(m.dimension)}</td><td>${badge("Tier " + m.tierAsignado, m.tierAsignado === 2 ? "fuerte" : "moderada")}</td><td>${esc(m.justificacion)}</td><td>${esc(m.siguientePaso)}</td></tr>`).join("")}</table></div>
-    <h3>Fuentes</h3>
-    <div class="scroll"><table class="t"><tr><th>Fuente</th><th>Dónde</th><th>Cuidado</th></tr>${(d.fuentes || []).map((f) => `<tr><td>${esc(f.fuente)}</td><td>${esc(f.donde)}</td><td>${esc(f.cuidado)}</td></tr>`).join("")}</table></div>
-    <h3>Riesgos</h3>
-    <div class="scroll"><table class="t"><tr><th>Riesgo</th><th>Severidad</th><th>Mitigación</th></tr>${(d.riesgos || []).map((r) => `<tr><td>${esc(r.riesgo)}</td><td>${badge(r.severidad)}</td><td>${esc(r.mitigacion)}</td></tr>`).join("")}</table></div>
-    <h3>Siguientes pasos</h3>${ul(d.siguientesPasos)}
-    <h3>Preguntas por resolver</h3>${ul(d.preguntasAbiertas)}
-  </div>`;
-}
 
 const TIPO_LABEL = { trigger: "Trigger", accion: "Acción", decision: "Decisión", humano: "Control humano", salida: "Salida" };
 
@@ -67,25 +47,6 @@ function flujoToMermaid(f) {
   return lines.join("\n");
 }
 
-function renderInstrucciones(d) {
-  if (!d) return "";
-  const p = d.partes || {};
-  const pasa = d.caracteres > 8000;
-  const copiar = (k, i) => `<button class="small" data-act="copy-campo" data-k="${k}" ${i != null ? `data-i="${i}"` : ""}>Copiar</button>`;
-  return `<div class="r">
-    <p class="muted">Peguen cada bloque en su campo de Agent Builder. Revisen los [dato por confirmar] antes de usarlo.</p>
-    <h3>Nombre (${esc((p.nombre || "").length)} de 30)</h3><div class="linea"><span>${esc(p.nombre)}</span>${copiar("nombre")}</div>
-    <h3>Descripción</h3><div class="linea"><span>${esc(p.descripcion)}</span>${copiar("descripcion")}</div>
-    <h3>Instrucciones (${esc(d.caracteres)} de 8.000 caracteres)</h3>
-    ${pasa ? '<p class="err">Pasan del límite. Pidan en «Ajustes» que las acorte y generen otra vez.</p>' : ""}
-    <div class="row"><button class="small" data-act="copy-prompt">Copiar instrucciones</button><button class="small" data-act="dl-prompt">Descargar .md</button></div>
-    <pre class="prompt">${esc(d.textoCompleto)}</pre>
-    <h3>Conocimiento</h3>${ul(p.conocimiento)}
-    <h3>Capacidades</h3>${p.capacidades?.length ? ul(p.capacidades) : "<p>Ninguna.</p>"}
-    <h3>Sugerencias de arranque</h3>${(p.sugerencias || []).map((x, i) => `<div class="linea"><span><b>${esc(x.nombre)}:</b> ${esc(x.texto)}</span>${copiar("sugerencia", i)}</div>`).join("")}
-  </div>`;
-}
-
 const RESULTADOS = ["Pendiente", "Pasa", "Falla", "Falla grave"];
 
 function veredicto(pruebas) {
@@ -97,24 +58,6 @@ function veredicto(pruebas) {
   if (l.some((p) => p.resultado === "Falla")) return { c: "a", t: cuenta + "Amarillo: ajusten una cosa, repitan y compartan cuando pase." };
   if (l.length && pasan === l.length) return { c: "v", t: cuenta + "Verde: compártanlo con un grupo pequeño." };
   return { c: "", t: cuenta + `Faltan ${l.length - pasan} por correr.` };
-}
-
-function renderPruebas(d) {
-  if (!d) return "";
-  const v = veredicto(d.pruebas);
-  return `<div class="r">
-    <p class="muted">Corran cada pregunta en la pestaña Try it. Falla grave significa que inventó, decidió o mostró algo restringido.</p>
-    <div class="vered ${v.c}" id="vered" role="status">${esc(v.t)}</div>
-    <div class="row"><button class="small" data-act="copy-bitacora">Copiar bitácora para Excel</button></div>
-    ${(d.pruebas || []).map((p, i) => `<div class="week">
-      <div class="linea"><span><span class="wk">${i + 1} · ${esc(p.tipo)}</span></span><button class="small" data-act="copy-pregunta" data-i="${i}">Copiar pregunta</button></div>
-      <p><b>${esc(p.pregunta)}</b></p>
-      <p class="muted"><b>Debe pasar:</b> ${esc(p.esperado)}</p>
-      <div class="linea"><span class="muted"><b>Si falla, agreguen:</b> ${esc(p.ajusteSiFalla)}</span><button class="small" data-act="copy-ajuste" data-i="${i}">Copiar</button></div>
-      <div class="res"><label>Resultado<select data-res="${i}">${RESULTADOS.map((r) => `<option${r === (p.resultado || "Pendiente") ? " selected" : ""}>${r}</option>`).join("")}</select></label>
-      <label>Qué respondió<input data-nota="${i}" value="${esc(p.nota || "")}"></label></div>
-    </div>`).join("")}
-  </div>`;
 }
 
 // Dibuja el diagrama con Mermaid (se carga desde internet la primera vez).
