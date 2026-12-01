@@ -11,6 +11,9 @@ function renderDiagnostico(d) {
     <p>Herramienta recomendada: ${badge(d.herramienta, "moderada")}</p><p>${esc(d.porQue)}</p>
     <div class="score"><b>${d.preparacion != null ? Math.round(d.preparacion) : "?"}</b><span class="muted">/100 de preparación</span></div>
     <div class="grid2"><div><b>A favor</b>${ul(d.aFavor)}</div><div><b>En contra</b>${ul(d.enContra)}</div></div>
+    <h3>Madurez en 7 dimensiones</h3>
+    <p class="muted">${(d.madurez || []).filter((m) => m.tierAsignado === 2).length} de 7 en Tier 2. Es la misma rúbrica del diagnóstico de septiembre.</p>
+    <div class="scroll"><table class="t"><tr><th>Dimensión</th><th>Tier</th><th>Por qué</th><th>Siguiente paso</th></tr>${(d.madurez || []).map((m) => `<tr><td>${esc(m.dimension)}</td><td>${badge("Tier " + m.tierAsignado, m.tierAsignado === 2 ? "fuerte" : "moderada")}</td><td>${esc(m.justificacion)}</td><td>${esc(m.siguientePaso)}</td></tr>`).join("")}</table></div>
     <h3>Fuentes</h3>
     <div class="scroll"><table class="t"><tr><th>Fuente</th><th>Dónde</th><th>Cuidado</th></tr>${(d.fuentes || []).map((f) => `<tr><td>${esc(f.fuente)}</td><td>${esc(f.donde)}</td><td>${esc(f.cuidado)}</td></tr>`).join("")}</table></div>
     <h3>Riesgos</h3>
@@ -120,7 +123,7 @@ function loadMermaid() {
   if (!mermaidPromise) {
     mermaidPromise = import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs").then((m) => {
       m.default.initialize({ startOnLoad: false, securityLevel: "strict", theme: "base", flowchart: { curve: "basis", htmlLabels: true },
-        themeVariables: { fontFamily: "Inter, system-ui, sans-serif", fontSize: "14px", primaryColor: "#f4f4f6", primaryBorderColor: "#8f9099", lineColor: "#6b6c75" } });
+        themeVariables: { fontFamily: "Geist, system-ui, sans-serif", fontSize: "14px", primaryColor: "#f4f4f6", primaryBorderColor: "#8f9099", lineColor: "#6b6c75" } });
       return m.default;
     });
   }

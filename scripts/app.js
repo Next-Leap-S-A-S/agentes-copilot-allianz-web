@@ -186,7 +186,7 @@
   }
 
   const PROGRESS_KEYS = {
-    diagnostico: ["resumen", "herramienta", "preparacion", "aFavor", "fuentes", "riesgos", "siguientesPasos", "preguntasAbiertas"],
+    diagnostico: ["resumen", "herramienta", "preparacion", "aFavor", "madurez", "fuentes", "riesgos", "siguientesPasos", "preguntasAbiertas"],
     flujo: ["nombre", "trigger", "nodos", "puntosDeControlHumano", "erroresComunes"],
     instrucciones: ["nombre", "descripcion", "rol", "contexto", "pasos", "formatoSalida", "limites", "sugerencias"],
     pruebas: ["pruebas"],
@@ -315,6 +315,7 @@
     L.push("## Lienzo", ...FIELDS.map((x) => `**${x.label}**\n${c[x.key] || ""}\n`));
     if (d) {
       L.push("## Diagnóstico", d.resumen, `\nHerramienta: ${d.herramienta}. ${d.porQue}`, `Preparación: ${Math.round(d.preparacion)}/100`);
+      L.push("\n### Madurez", ...(d.madurez || []).map((m) => `- ${m.dimension}: Tier ${m.tierAsignado}. ${m.justificacion} Siguiente paso: ${m.siguientePaso}`));
       L.push("\n### Fuentes", ...d.fuentes.map((x) => `- ${x.fuente} (${x.donde}). ${x.cuidado}`));
       L.push("\n### Riesgos", ...d.riesgos.map((r) => `- (${r.severidad}) ${r.riesgo}. Mitigación: ${r.mitigacion}`));
       L.push("\n### Siguientes pasos", ...d.siguientesPasos.map((x) => `- ${x}`));
@@ -338,10 +339,44 @@
 
   $("btnNuevo").onclick = () => {
     if (!confirm("Esto borra el lienzo y los resultados actuales de este navegador. ¿Continuar?")) return;
-    state = blank(); save(); fillForm(); $("ideaText").value = ""; $("ideaMsg").textContent = "";
+    state = blank(); save(); fillForm(); pintarEjemplos(); $("ejMsg").textContent = ""; $("ideaText").value = ""; $("ideaMsg").textContent = "";
     $("fields").querySelectorAll(".assist-out").forEach((x) => (x.innerHTML = ""));
     TABS.forEach(renderPane); switchTab("diagnostico");
   };
 
-  buildFields(); fillForm(); bindForm(); TABS.forEach(renderPane);
+  // ---------- Ejemplos por área ----------
+  const selEj = $("ejemplo"), btnEj = $("btnEjemplo");
+  let confirmar = null;
+  function sinConfirmar() { clearTimeout(confirmar); confirmar = null; btnEj.textContent = "Cargar ejemplo"; }
+  function pintarEjemplos() {
+    const lista = EJEMPLOS[state.canvas.area] || [];
+    selEj.innerHTML = lista.length
+      ? lista.map((x, i) => `<option value="${i}">${esc(x.nombre)} · ${esc(x.tipo)}</option>`).join("")
+      : "<option>Elige primero tu área</option>";
+    selEj.disabled = btnEj.disabled = !lista.length;
+    sinConfirmar();
+  }
+  $("f_area").addEventListener("change", pintarEjemplos); // "change" llega después de que "input" guarda el área
+  selEj.addEventListener("change", sinConfirmar);
+  btnEj.onclick = () => {
+    if (busy) return;
+    const ej = (EJEMPLOS[state.canvas.area] || [])[Number(selEj.value)];
+    if (!ej) return;
+    const hayTrabajo = FIELDS.some((f) => state.canvas[f.key]?.trim()) || TABS.some((t) => state[t]);
+    if (hayTrabajo && !confirmar) {
+      btnEj.textContent = "Pulsa otra vez para reemplazar";
+      confirmar = setTimeout(sinConfirmar, 5000);
+      return;
+    }
+    const { area, grupo, integrantes } = state.canvas;
+    state = blank();
+    state.canvas = { area, grupo, integrantes, ...ej.canvas };
+    save(); fillForm(); sinConfirmar();
+    $("ideaText").value = ""; $("ideaMsg").textContent = "";
+    $("fields").querySelectorAll(".assist-out").forEach((x) => (x.innerHTML = ""));
+    TABS.forEach(renderPane); switchTab("diagnostico");
+    $("ejMsg").textContent = `Cargado «${ej.nombre}». Cámbienlo por su caso y completen lo que dice [dato por confirmar].`;
+  };
+
+  buildFields(); fillForm(); bindForm(); TABS.forEach(renderPane); pintarEjemplos();
 })();

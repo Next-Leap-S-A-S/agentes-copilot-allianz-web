@@ -105,3 +105,55 @@ pre.prompt{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);fo
 .res label{margin:0}
 .scroll{overflow-x:auto}
 @media(max-width:600px){.res{grid-template-columns:1fr}}
+
+/* ---------- Apariencia del curso ---------- */
+.wrap{max-width:1200px;padding:0 32px 64px}
+@media(max-width:640px){.wrap{padding:0 16px 48px}}
+.mono{font-family:var(--mono)}
+.barra{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
+.barra .in{max-width:1200px;margin:0 auto;padding:10px 32px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px}
+@media(max-width:640px){.barra .in{padding:8px 16px}.barra .sep,.barra .mono{display:none}}
+.marca{display:flex;align-items:center;gap:10px;font-weight:600}
+.marca img{height:24px}
+.marca .sep{width:1px;height:16px;background:var(--line-2)}
+.marca .mono{font-weight:400;font-size:12px;color:var(--ink55)}
+.barra a{color:var(--ink60)}
+.linea-grad{height:2px;background:var(--grad)}
+.top{padding:56px 0 16px;margin:0}
+.eyebrow{letter-spacing:.04em;margin:0}
+h1{font-size:clamp(2.3rem,6vw,3.9rem);line-height:1.04;font-weight:300;max-width:20ch;margin:16px 0 0;letter-spacing:-.025em}
+h2{font-size:clamp(1.35rem,2.6vw,1.75rem);font-weight:300;line-height:1.2;letter-spacing:-.025em}
+h3{font-size:1.05rem;font-weight:500;letter-spacing:-.01em}
+.lead{margin:20px 0 14px;font-size:clamp(1rem,2vw,1.25rem);color:var(--ink60);max-width:56ch}
+.card{border-radius:16px;padding:28px 32px}
+@media(max-width:640px){.card{padding:20px}}
+button{border-radius:8px;font-size:13px;font-weight:500;color:var(--ink75);min-height:36px;transition:background .15s,border-color .15s}
+button:hover{border-color:#98A2B3}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.primary:hover{background:#262626}
+button.small{min-height:30px;font-size:12px}
+input,textarea,select{border-radius:10px;font-size:15px}
+:focus-visible{outline:2px solid var(--rol);border-radius:4px}
+.field{border-radius:12px}
+.field-head b{font-weight:600}
+.tabs{gap:2px;padding-bottom:10px}
+.tab{border:0;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:400;color:var(--ink60)}
+.tab:hover{background:var(--surface-h)}
+.tab.active,.tab.active:hover{background:var(--ink);color:#fff;font-weight:500}
+.assist{border-left-color:var(--rol)}
+.week{border-radius:12px}
+.node,.diagram,pre.prompt{border-radius:12px}
+.scroll{border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.scroll table.t{margin:0;min-width:560px;border:0}
+.scroll table.t th,.scroll table.t td{border-width:1px 0 0;padding:10px 14px}
+.scroll table.t tr:first-child th{border-top:0}
+.badge{white-space:nowrap}
+.ejemplos{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 4px;padding:14px;border:1px solid transparent;border-radius:12px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box}
+.ejemplos label{flex:1 1 320px;margin:0}
+.ejemplos button{min-height:44px}
+#ejMsg{margin:4px 0 12px}
+/* Dentro de la pestaña del curso: sin barra ni título repetidos. */
+.enmarcado .barra,.enmarcado .top .eyebrow,.enmarcado .top h1,.enmarcado .top .lead,.enmarcado .foot a{display:none}
+.enmarcado .wrap{padding:0 16px 32px}
+.enmarcado .top{padding:16px 0 12px}
+@media print{.barra,.ejemplos,#ejMsg{display:none!important}}
